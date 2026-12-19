@@ -28,6 +28,12 @@ def main():
         print("missing shipped image: %s" % src, file=sys.stderr)
         return 1
     size = os.path.getsize(src)
+    with open(src, "rb") as fh:
+        magic = fh.read(8)
+    if not (magic.startswith(b"\xff\xd8\xff")
+            or magic == b"\x89PNG\r\n\x1a\n"):
+        print("entry.png is neither a JPEG nor a PNG image", file=sys.stderr)
+        return 1
     if size > MAX_BYTES:
         print("entry.png is %d bytes, over the %d cap" % (size, MAX_BYTES),
               file=sys.stderr)
